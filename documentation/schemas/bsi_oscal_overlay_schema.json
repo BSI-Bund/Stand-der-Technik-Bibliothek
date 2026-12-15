@@ -1,0 +1,376 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:bsi:sdt:oscal-overlay:1.5.0",
+  "title": "BSI OSCAL overlay: custom properties and BSI requirements",
+  "description": "BSI rules for OSCAL catalogs, profiles, component definitions and mapping collections. Validate alongside the NIST OSCAL JSON schema. Use the namespace https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces for new BSI properties, with /<file>.csv appended for vocabulary properties. Legacy namespace aliases are accepted for existing content. Vocabulary namespaces are checked by syntax. Vocabulary membership, reference resolution and other submission criteria require separate checks. x-message is a diagnostic annotation.",
+  "allOf": [
+    {
+      "properties": {
+        "catalog": {
+          "properties": {
+            "metadata": {
+              "properties": {
+                "last-modified": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+                  "x-message": "Write metadata.last-modified in UTC with whole seconds and a Z suffix (YYYY-MM-DDTHH:MM:SSZ)."
+                }
+              }
+            }
+          }
+        },
+        "profile": {
+          "properties": {
+            "metadata": {
+              "properties": {
+                "last-modified": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+                  "x-message": "Write metadata.last-modified in UTC with whole seconds and a Z suffix (YYYY-MM-DDTHH:MM:SSZ)."
+                }
+              }
+            }
+          }
+        },
+        "mapping-collection": {
+          "properties": {
+            "metadata": {
+              "properties": {
+                "last-modified": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+                  "x-message": "Write metadata.last-modified in UTC with whole seconds and a Z suffix (YYYY-MM-DDTHH:MM:SSZ)."
+                }
+              }
+            }
+          }
+        },
+        "component-definition": {
+          "properties": {
+            "metadata": {
+              "properties": {
+                "last-modified": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+                  "x-message": "Write metadata.last-modified in UTC with whole seconds and a Z suffix (YYYY-MM-DDTHH:MM:SSZ)."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "catalog": {
+      "properties": {"groups": {"$ref": "#/definitions/groups"}},
+      "additionalProperties": {"$ref": "#/definitions/node"}
+    },
+    "profile": {
+      "properties": {
+        "merge": {
+          "properties": {
+            "custom": {
+              "properties": {"groups": {"$ref": "#/definitions/groups"}},
+              "additionalProperties": {"$ref": "#/definitions/node"}
+            }
+          },
+          "additionalProperties": {"$ref": "#/definitions/node"}
+        }
+      },
+      "additionalProperties": {"$ref": "#/definitions/node"}
+    },
+    "mapping-collection": {"$ref": "#/definitions/node"},
+    "component-definition": {
+      "allOf": [
+        {"$ref": "#/definitions/node"},
+        {"$ref": "#/definitions/component-definition"}
+      ]
+    }
+  },
+  "definitions": {
+    "nist-namespace": {
+      "description": "OSCAL's own namespaces. A prop without ns is in http://csrc.nist.gov/ns/oscal.",
+      "enum": ["http://csrc.nist.gov/ns/oscal", "http://csrc.nist.gov/ns/rmf"]
+    },
+    "bsi-namespace": {
+      "description": "The library namespace folder and equivalent historical spellings. Use the current folder URL without a trailing slash for new content.",
+      "anyOf": [
+        {"enum": ["https://bsi.bund.de/ns/sdt", "https://bsi.bund.de/custom", "https://bsi.bund.de/ns/review", "https://bsi.bund.de/ns/sdt/custom-properties/placeholder"]},
+        {"type": "string", "pattern": "^https://github\\.com/(?:BSI-Bund/Stand-der-Technik-Bibliothek|Stand-der-Technik/Bibliothek)/(?:tree|blob)/main/(?:documentation|Dokumentation)/namespaces/?$"}
+      ]
+    },
+    "vocabulary-namespace": {
+      "description": "A library vocabulary CSV URL, including historical library URLs and filenames. Use the current filename and library URL for new content.",
+      "anyOf": [
+        {"type": "string", "pattern": "^https://github\\.com/(?:BSI-Bund/Stand-der-Technik-Bibliothek|Stand-der-Technik/Bibliothek)/(?:tree|blob)/main/(?:documentation|Dokumentation)/namespaces/[A-Za-z0-9_.%\\-]+[.]csv$"},
+        {"type": "string", "pattern": "^https://bsi\\.bund\\.de/ns/sdt/vocabulary/[A-Za-z0-9_.%\\-]+[.]csv$"}
+      ]
+    },
+    "bsi-property-names": {
+      "description": "Registered BSI custom property names (namespace https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces). Add new names here before content or tools emit them.",
+      "enum": [
+        "scope", "scope_target_audience", "scope_implements_norm", "scope_product", "scope_security_level",
+        "Taxonomy-L1", "Taxonomy-L2", "Taxonomy-L3", "Taxonomy-L4",
+        "config-commands",
+        "export-tool", "scope-target-objects", "chapters-structure", "catalog_uuid", "profile_uuid",
+        "threat_id", "method", "export-completeness", "review-status", "suggestion-mapping",
+        "language", "keywords", "threat-mapping-scope", "label-normalization"
+      ]
+    },
+    "vocabulary-property-names": {
+      "description": "Props whose values come from a vocabulary CSV; they need a vocabulary namespace.",
+      "enum": [
+        "sec_level", "effort_level", "tags", "threats",
+        "confidentiality", "integrity", "availability", "authenticity",
+        "modal_verb", "action_word", "result", "result_specification", "target_object_categories",
+        "documentation", "practice", "assessment-object"
+      ]
+    },
+    "invented-oscal-namespace": {
+      "description": "Versioned spellings of OSCAL's namespace have a dedicated warning.",
+      "type": "string",
+      "pattern": "^https?://csrc\\.nist\\.gov/ns/oscal/.+"
+    },
+    "uuid-v4": {
+      "type": "string",
+      "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-4[0-9A-Fa-f]{3}-[89ABab][0-9A-Fa-f]{3}-[0-9A-Fa-f]{12}$"
+    },
+
+    "property": {
+      "title": "BSI rules applied to every prop in the document",
+      "description": "Our props (bsi-property-names, vocabulary-property-names) must use our namespaces. Any other prop may carry any namespace: contributions keep the namespaces of their own fields (PO 2026-11-25).",
+      "allOf": [
+        {
+          "if": {"required": ["ns"], "properties": {"ns": {"$ref": "#/definitions/invented-oscal-namespace"}}},
+          "then": {
+            "x-message": "Namespace '{ns}' is not an OSCAL namespace (OSCAL's is exactly 'http://csrc.nist.gov/ns/oscal'). BSI custom properties must use 'https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces'.",
+            "not": {}
+          }
+        },
+        {
+          "if": {"required": ["ns"], "properties": {"ns": {"const": "https://bsi.bund.de/ns/review"}}},
+          "then": {
+            "properties": {"name": {"x-message": "Only 'review-status' is defined in https://bsi.bund.de/ns/review.", "const": "review-status"}}
+          }
+        },
+        {
+          "if": {"required": ["name"], "properties": {"name": {"const": "review-status"}, "ns": {"$ref": "#/definitions/bsi-namespace"}}},
+          "then": {
+            "properties": {"value": {"x-message": "review-status must be draft, in_review or approved.", "enum": ["draft", "in_review", "approved"]}}
+          }
+        },
+        {
+          "if": {"required": ["name"], "properties": {"name": {"const": "language"}, "ns": {"$ref": "#/definitions/bsi-namespace"}}},
+          "then": {
+            "properties": {"value": {"x-message": "language must be an ISO 639-1 code in lower case, e.g. de or en.", "pattern": "^[a-z]{2}$"}}
+          }
+        },
+        {
+          "if": {"required": ["name"], "properties": {"name": {"const": "suggestion-mapping"}}},
+          "then": {
+            "properties": {"value": {"x-message": "suggestion-mapping must be true or false.", "enum": ["true", "false"]}}
+          }
+        },
+        {
+          "if": {"required": ["name"], "properties": {"name": {"allOf": [{"$ref": "#/definitions/bsi-property-names"}, {"not": {"enum": ["Taxonomy-L1", "Taxonomy-L2", "Taxonomy-L3", "Taxonomy-L4", "method"]}}]}, "ns": {"not": {"$ref": "#/definitions/invented-oscal-namespace"}}}},
+          "then": {
+            "x-message": "BSI property '{name}' needs a BSI namespace ('https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces'); without ns it is read as an OSCAL property.",
+            "required": ["ns"],
+            "properties": {"ns": {"x-message": "BSI property '{name}' needs the BSI namespace 'https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces', not '{ns}'.", "$ref": "#/definitions/bsi-namespace"}}
+          }
+        },
+        {
+          "if": {"required": ["name"], "properties": {"name": {"enum": ["Taxonomy-L1", "Taxonomy-L2", "Taxonomy-L3", "Taxonomy-L4"]}, "ns": {"not": {"$ref": "#/definitions/invented-oscal-namespace"}}}},
+          "then": {
+            "x-message": "'{name}' needs the BSI namespace 'https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces' or its vocabulary namespace.",
+            "required": ["ns"],
+            "properties": {"ns": {"x-message": "'{name}' needs the BSI namespace 'https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces' or its vocabulary namespace, not '{ns}'.", "anyOf": [{"$ref": "#/definitions/bsi-namespace"}, {"$ref": "#/definitions/vocabulary-namespace"}]}}
+          }
+        },
+        {
+          "if": {"required": ["name", "ns"], "properties": {"name": {"const": "method"}, "ns": {"not": {"$ref": "#/definitions/invented-oscal-namespace"}}}},
+          "then": {
+            "properties": {"ns": {"x-message": "'method' is OSCAL's RMF prop (http://csrc.nist.gov/ns/rmf) or the BSI per-map prop (https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces), not '{ns}'.", "anyOf": [{"$ref": "#/definitions/bsi-namespace"}, {"const": "http://csrc.nist.gov/ns/rmf"}]}}
+          }
+        },
+        {
+          "if": {"required": ["name"], "properties": {"name": {"$ref": "#/definitions/vocabulary-property-names"}, "ns": {"not": {"$ref": "#/definitions/invented-oscal-namespace"}}}},
+          "then": {
+            "x-message": "Property '{name}' takes its value from a vocabulary; its ns must be 'https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/<file>.csv'.",
+            "required": ["ns"],
+            "properties": {"ns": {"x-message": "Property '{name}' takes its value from a vocabulary; its ns must be 'https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/<file>.csv', not '{ns}'.", "$ref": "#/definitions/vocabulary-namespace"}}
+          }
+        }
+      ]
+    },
+
+    "registered-bsi-name": {
+      "if": {"required": ["ns"], "properties": {"ns": {"$ref": "#/definitions/bsi-namespace"}}},
+      "then": {
+        "properties": {
+          "name": {
+            "x-message": "Property '{name}' is not a registered BSI custom property name (see bsi-property-names in bsi_oscal_overlay_schema.json).",
+            "$ref": "#/definitions/bsi-property-names"
+          }
+        }
+      }
+    },
+    "registered-property": {
+      "allOf": [
+        {"$ref": "#/definitions/property"},
+        {"$ref": "#/definitions/registered-bsi-name"}
+      ]
+    },
+    "group-property": {
+      "allOf": [
+        {"$ref": "#/definitions/property"},
+        {
+          "if": {"properties": {"name": {"enum": ["label", "alt-identifier"]}}, "required": ["name"]},
+          "else": {"$ref": "#/definitions/registered-bsi-name"}
+        }
+      ]
+    },
+    "groups": {
+      "description": "Only groups in catalogs and profiles' custom merges allow the two BSI group properties.",
+      "items": {
+        "properties": {
+          "props": {"type": "array", "items": {"$ref": "#/definitions/group-property"}},
+          "groups": {"$ref": "#/definitions/groups"}
+        },
+        "additionalProperties": {"$ref": "#/definitions/node"}
+      }
+    },
+
+    "node": {
+      "description": "Walks the whole document and applies the property rules to every props array.",
+      "if": {"type": "object"},
+      "then": {
+        "properties": {"props": {"type": "array", "items": {"$ref": "#/definitions/registered-property"}}},
+        "additionalProperties": {"$ref": "#/definitions/node"}
+      },
+      "else": {
+        "if": {"type": "array"},
+        "then": {"items": {"$ref": "#/definitions/node"}}
+      }
+    },
+
+    "component-definition": {
+      "title": "BSI requirements for component definitions (Benutzeranweisung 0.1)",
+      "properties": {
+        "metadata": {
+          "required": ["remarks", "document-ids"],
+          "x-message": "Component definitions need metadata.remarks and metadata.document-ids (scheme https://www.ietf.org/rfc/rfc9562, UUIDv4 identifier).",
+          "properties": {
+            "remarks": {"type": "string", "pattern": "\\S", "x-message": "metadata.remarks must not be empty."},
+            "document-ids": {
+              "x-message": "metadata.document-ids needs an entry with scheme 'https://www.ietf.org/rfc/rfc9562' and a UUIDv4 identifier.",
+              "type": "array",
+              "contains": {
+                "type": "object",
+                "required": ["scheme", "identifier"],
+                "properties": {
+                  "scheme": {"const": "https://www.ietf.org/rfc/rfc9562"},
+                  "identifier": {"$ref": "#/definitions/uuid-v4"}
+                }
+              }
+            },
+            "props": {"items": {"$ref": "#/definitions/placement-metadata"}}
+          }
+        },
+        "components": {
+          "items": {
+            "required": ["control-implementations"],
+            "x-message": "Every component needs at least one control-implementation.",
+            "properties": {
+              "props": {"items": {"$ref": "#/definitions/placement-component"}},
+              "control-implementations": {
+                "minItems": 1,
+                "items": {"$ref": "#/definitions/component-control-implementation"}
+              }
+            }
+          }
+        },
+        "capabilities": {
+          "items": {
+            "properties": {
+              "control-implementations": {
+                "items": {"$ref": "#/definitions/component-control-implementation"}
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "component-control-implementation": {
+      "properties": {
+        "props": {"items": {"$ref": "#/definitions/placement-none"}},
+        "implemented-requirements": {
+          "items": {
+            "properties": {
+              "description": {"type": "string", "pattern": "\\S", "x-message": "implemented-requirement description must not be empty."},
+              "props": {"items": {"$ref": "#/definitions/placement-implemented-requirement"}},
+              "statements": {"items": {"properties": {"props": {"items": {"$ref": "#/definitions/placement-none"}}}}}
+            }
+          }
+        }
+      }
+    },
+    "library-property": {
+      "required": ["ns", "name"],
+      "properties": {
+        "ns": {
+          "anyOf": [
+            {"$ref": "#/definitions/bsi-namespace"},
+            {"$ref": "#/definitions/vocabulary-namespace"}
+          ]
+        },
+        "name": {
+          "anyOf": [
+            {"$ref": "#/definitions/bsi-property-names"},
+            {"$ref": "#/definitions/vocabulary-property-names"}
+          ]
+        }
+      }
+    },
+
+    "placement-metadata": {
+      "if": {"$ref": "#/definitions/library-property"},
+      "then": {
+        "properties": {
+          "name": {
+            "x-message": "BSI property '{name}' is not allowed in component-definition metadata (allowed: scope, scope_target_audience, scope_implements_norm, scope_product, export-tool, review-status, language, keywords).",
+            "enum": ["scope", "scope_target_audience", "scope_implements_norm", "scope_product", "export-tool", "review-status", "language", "keywords"]
+          }
+        }
+      }
+    },
+    "placement-component": {
+      "if": {"$ref": "#/definitions/library-property"},
+      "then": {
+        "properties": {
+          "name": {
+            "x-message": "BSI property '{name}' is not allowed on a component (allowed: Taxonomy-L1 … Taxonomy-L4).",
+            "enum": ["Taxonomy-L1", "Taxonomy-L2", "Taxonomy-L3", "Taxonomy-L4"]
+          }
+        }
+      }
+    },
+    "placement-implemented-requirement": {
+      "if": {"$ref": "#/definitions/library-property"},
+      "then": {
+        "properties": {
+          "name": {
+            "x-message": "BSI property '{name}' is not allowed on an implemented-requirement (allowed: config-commands).",
+            "enum": ["config-commands"]
+          }
+        }
+      }
+    },
+    "placement-none": {
+      "if": {"$ref": "#/definitions/library-property"},
+      "then": {
+        "x-message": "BSI custom properties are not allowed here (control-implementation and statement level).",
+        "not": {}
+      }
+    }
+  }
+}
