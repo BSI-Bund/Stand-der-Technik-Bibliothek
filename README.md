@@ -25,6 +25,12 @@ Im Control Layer finden Sie die veröffentlichten Kataloge, Profile,
 aufgelösten Kataloge und Mappings. Aufgelöste Kataloge können direkt in einer
 Institution verwendet werden.
 
+Mit dem [OSCAL Offline Editor](https://github.com/adrianweidig/oscal-offline-editor)
+können Sie heruntergeladene OSCAL-JSON-Dateien offline im Browser öffnen, gegen
+mitgelieferte OSCAL-Schemas prüfen und bearbeiten. Der Editor exportiert
+Änderungen als Arbeitskopie. Das Community-Projekt wird unabhängig gepflegt
+und steht unter der MIT-Lizenz.
+
 Wiederverwendbare Beschreibungen konkreter Implementierungen durch Produkte,
 Dienste, Richtlinien, Prozesse oder Workflows finden Sie im
 [Implementation Layer](./implementation_layer/).
